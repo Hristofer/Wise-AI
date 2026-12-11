@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1f694d" />
+  <title>FoodwiseAI — Dashboard</title>
+  <style>
+    :root {
+      --forest: #1f694d;
+      --forest-dark: #154a37;
+      --cream: #f7f8f2;
+      --ink: #17362a;
+      --muted: #6a7d73;
+      --line: #dce5dc;
+      --card: #ffffff;
+      --lemon: #d7ed9f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--cream); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, a { font: inherit; }
+    .site-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px clamp(20px, 5vw, 72px); background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; border-radius: 12px; }
+    .brand:focus-visible, .nav-link:focus-visible, .primary-action:focus-visible { outline: 3px solid #85bda4; outline-offset: 4px; }
+    .brand-mark { display: grid; width: 46px; height: 46px; place-items: center; flex: 0 0 46px; border-radius: 14px; background: var(--forest); color: #fff; font-family: Georgia, serif; font-size: 34px; font-weight: 700; line-height: 1; }
+    .brand-copy { line-height: 1; }
+    .brand-name { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.9px; }
+    .brand-name em { color: #9dc95d; font-style: normal; }
+    .brand-tagline { display: block; margin-top: 5px; color: #748279; font-size: 11px; letter-spacing: .2px; }
+    .main-nav { display: flex; align-items: center; gap: 6px; }
+    .nav-link { padding: 9px 12px; border-radius: 9px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 650; }
+    .nav-link:hover, .nav-link[aria-current="page"] { color: var(--forest); background: #e8f2eb; }
+    main { max-width: 1200px; margin: 0 auto; padding: clamp(32px, 5vw, 68px) clamp(20px, 5vw, 48px) 72px; }
+    .eyebrow { margin: 0 0 10px; color: var(--forest); font-size: 13px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { max-width: 680px; margin: 0; font-size: clamp(36px, 6vw, 64px); letter-spacing: -2.6px; line-height: 1.02; }
+    .intro { max-width: 610px; margin: 18px 0 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+    .dashboard { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-top: 42px; }
+    .card { min-height: 180px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 6px 22px rgba(31, 105, 77, .05); }
+    .card h2 { margin: 0; font-size: 17px; letter-spacing: -.35px; }
+    .summary { grid-column: span 7; background: var(--forest); color: white; }
+    .summary p { max-width: 470px; color: #d8ebdf; line-height: 1.55; }
+    .primary-action { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--lemon); color: #294631; cursor: pointer; font-weight: 800; text-decoration: none; }
+    .primary-action:hover { background: #e5f7b7; }
+    .metric { grid-column: span 5; display: flex; flex-direction: column; justify-content: space-between; background: #edf5e6; }
+    .metric-value { margin: 14px 0 0; color: var(--forest); font-size: 52px; font-weight: 850; letter-spacing: -2px; }
+    .metric small { color: var(--muted); }
+    .wide { grid-column: span 8; }
+    .side { grid-column: span 4; }
+    .list { margin: 18px 0 0; padding: 0; list-style: none; }
+    .list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .pill { padding: 5px 8px; border-radius: 999px; background: #e8f2eb; color: var(--forest); font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .notice { margin-top: 32px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 700px) {
+      .site-header { padding: 14px 20px; }
+      .main-nav { gap: 0; }
+      .nav-link { padding: 8px; font-size: 12px; }
+      .brand-tagline { display: none; }
+      .brand-name { font-size: 18px; }
+      .brand-mark { width: 40px; height: 40px; flex-basis: 40px; font-size: 30px; border-radius: 12px; }
+      .summary, .metric, .wide, .side { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#dashboard" aria-label="FoodwiseAI dashboard">
+      <span class="brand-mark" aria-hidden="true">f</span>
+      <span class="brand-copy">
+        <span class="brand-name">foodwise<em>AI</em></span>
+        <span class="brand-tagline">Your smart kitchen</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="#dashboard">Dashboard</a>
+      <a class="nav-link" href="#planner">Planner</a>
+      <a class="nav-link" href="#pantry">Pantry</a>
+    </nav>
+  </header>
+
+  <main id="dashboard" tabindex="-1">
+    <p class="eyebrow">Good morning</p>
+    <h1>Your kitchen, one smart step ahead.</h1>
+    <p class="intro">See what needs using, plan tonight’s meal, and keep food waste low — all from your FoodwiseAI dashboard.</p>
+
+    <section class="dashboard" aria-label="Dashboard overview">
+      <article class="card summary">
+        <h2>Tonight’s smart suggestion</h2>
+        <p>Make a lemon-herb pasta using the spinach, mushrooms, and Greek yogurt that are closest to their use-by dates.</p>
+        <a class="primary-action" href="#planner">View recipe plan</a>
+      </article>
+      <article class="card metric">
+        <div>
+          <h2>Food saved this month</h2>
+          <p class="metric-value">€42</p>
+        </div>
+        <small>Based on items marked used</small>
+      </article>
+      <article class="card wide">
+        <h2>Use soon</h2>
+        <ul class="list">
+          <li><span>Baby spinach</span><span class="pill">Use today</span></li>
+          <li><span>Chestnut mushrooms</span><span class="pill">1 day left</span></li>
+          <li><span>Greek yogurt</span><span class="pill">2 days left</span></li>
+        </ul>
+      </article>
+      <article class="card side">
+        <h2>Pantry snapshot</h2>
+        <p class="metric-value">28</p>
+        <small>Items currently tracked</small>
+      </article>
+    </section>
+    <p class="notice">Tip: Select the FoodwiseAI logo from any page to return here.</p>
+  </main>
+
+  <script>
+    const dashboard = document.getElementById("dashboard");
+    function route() {
+      const current = location.hash || "#dashboard";
+      document.querySelectorAll(".nav-link").forEach(link => {
+        link.setAttribute("aria-current", link.getAttribute("href") === current ? "page" : "false");
+      });
+      if (current === "#dashboard") document.title = "FoodwiseAI — Dashboard";
+    }
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>
