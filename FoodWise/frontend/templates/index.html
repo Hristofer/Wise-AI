@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodWise AI — Your Smart Kitchen Assistant</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}">
+  <meta name="description" content="Manage your groceries, predict consumption and reduce household food waste.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard"><span class="brand-mark">f</span><span>foodwise<span class="brand-ai">AI</span><small>Your smart kitchen</small></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-item" data-page="kitchen"><span>⌂</span> My Kitchen</button>
+        <button class="nav-item" data-page="forecast"><span>⌁</span> AI Forecast</button>
+        <button class="nav-item" data-page="shopping"><span>🛒</span> Shopping List</button>
+        <button class="nav-item" data-page="waste"><span>♧</span> Food Waste</button>
+        <button class="nav-item" data-page="meals"><span>♨</span> Meal Planner</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="offline-dot"></div><span>Running locally</span><span class="local-tag">OFFLINE</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><div><p class="top-eyebrow">YOUR PERSONAL FOOD ASSISTANT</p><h1 id="page-title">Good morning 👋</h1></div><div class="top-actions"><span class="date-pill" id="today-date"></span><div class="profile-avatar">H</div></div></header>
+      <div id="toast" class="toast" role="status" hidden></div>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-banner"><div><p class="banner-kicker">A LITTLE SMARTER, EVERY DAY</p><h2>Make the most of what's<br>already in your kitchen.</h2><p>Keep track of your groceries, plan ahead and waste less food.</p><button class="btn btn-light" data-go="kitchen">Explore my kitchen <span>→</span></button></div><div class="banner-art"><div class="art-circle circle-one"></div><div class="art-circle circle-two"></div><div class="food-emoji">🥑</div><div class="art-leaf">✦</div></div></div>
+        <div class="section-heading"><div><p class="section-kicker">OVERVIEW</p><h2>Your kitchen at a glance</h2></div><span class="subtle">Updated just now</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon green-icon">⌂</div><p>Products in kitchen</p><strong id="stat-products">—</strong><small>Items you're keeping track of</small></article>
+          <article class="stat-card"><div class="stat-icon orange-icon">◷</div><p>Expiring soon</p><strong id="stat-expiring">—</strong><small>Within the next 7 days</small></article>
+          <article class="stat-card"><div class="stat-icon purple-icon">€</div><p>Estimated food value</p><strong id="stat-value">—</strong><small>Based on your product prices</small></article>
+          <article class="stat-card"><div class="stat-icon red-icon">!</div><p>Already expired</p><strong id="stat-expired">—</strong><small>Check these products</small></article>
+        </div>
+        <div class="dashboard-grid"><article class="panel"><div class="panel-heading"><div><p class="section-kicker">AI INSIGHTS</p><h3>Consumption forecast</h3></div><button class="text-link" data-go="forecast">View forecast →</button></div><p class="panel-description">Your predicted grocery consumption for the next seven days.</p><div id="dashboard-forecast" class="mini-forecast"></div></article><article class="panel"><div class="panel-heading"><div><p class="section-kicker">DON'T FORGET</p><h3>Use these soon</h3></div><button class="text-link" data-go="waste">See all →</button></div><div id="dashboard-expiring" class="expiring-list"></div></article></div>
+        <div class="panel tip-panel"><div class="tip-icon">✦</div><div><p class="section-kicker">FOODWISE TIP</p><h3>Small habits make a big difference.</h3><p>Check your expiration dates before shopping. Using what you already have is the easiest way to reduce food waste.</p></div></div>
+      </section>
+
+      <section class="page" id="page-kitchen">
+        <div class="section-heading page-section-heading"><div><p class="section-kicker">YOUR INVENTORY</p><h2>My Kitchen</h2><p class="subtle">Everything you have at home, in one place.</p></div><button class="btn btn-primary" id="open-add-product">＋ Add product</button></div>
+        <div class="toolbar"><input id="product-search" type="search" placeholder="Search your groceries…"><select id="category-filter"><option value="all">All categories</option>{% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}</select></div>
+        <div id="product-grid" class="product-grid"></div>
+      </section>
+
+      <section class="page" id="page-forecast">
+        <div class="section-heading page-section-heading"><div><p class="section-kicker">INTELLIGENT PLANNING</p><h2>AI Consumption Forecast</h2><p class="subtle">Understand what you may use during the next seven days.</p></div><span class="model-pill">✦ Linear Regression + Decision Tree</span></div>
+        <div class="ai-explain"><div class="ai-spark">✦</div><div><strong>How FoodWise AI works</strong><p>Linear Regression learns from your weekly consumption history. A Decision Tree then estimates whether your current quantity is enough. Predictions need at least three weeks of history.</p></div></div>
+        <div id="forecast-list" class="forecast-list"></div>
+      </section>
+
+      <section class="page" id="page-shopping">
+        <div class="section-heading page-section-heading"><div><p class="section-kicker">PLAN YOUR NEXT SHOP</p><h2>Shopping List</h2><p class="subtle">A thoughtful list based on what you need.</p></div><button class="btn btn-primary" id="generate-shopping">✦ Generate with AI</button></div>
+        <form class="add-shopping-form" id="shopping-form"><input id="shopping-name" placeholder="Add an item to your list…" required><input id="shopping-quantity" type="number" min="0.1" step="0.1" value="1" aria-label="Quantity"><input id="shopping-unit" value="pcs" aria-label="Unit"><button class="btn btn-primary" type="submit">Add item</button></form>
+        <div class="panel"><div class="panel-heading"><div><p class="section-kicker">YOUR LIST</p><h3>Things to pick up</h3></div><span class="subtle" id="shopping-count"></span></div><div id="shopping-list" class="shopping-list"></div></div>
+      </section>
+
+      <section class="page" id="page-waste">
+        <div class="section-heading page-section-heading"><div><p class="section-kicker">WASTE LESS, ENJOY MORE</p><h2>Food Waste Prevention</h2><p class="subtle">A little planning helps your groceries go further.</p></div></div>
+        <div class="waste-summary"><div><strong id="waste-expiring-count">0</strong><span>Expiring within 7 days</span></div><div><strong id="waste-expired-count">0</strong><span>Past expiration date</span></div></div>
+        <div class="panel"><div class="panel-heading"><div><p class="section-kicker">PRIORITY</p><h3>Use these products first</h3></div></div><div id="waste-list" class="waste-list"></div></div>
+      </section>
+
+      <section class="page" id="page-meals">
+        <div class="section-heading page-section-heading"><div><p class="section-kicker">MAKE SOMETHING DELICIOUS</p><h2>Smart Meal Planner</h2><p class="subtle">Meal ideas matched with ingredients in your kitchen.</p></div></div>
+        <div class="ai-explain"><div class="ai-spark">♨</div><div><strong>Simple ingredient matching</strong><p>FoodWise compares each recipe with your current kitchen inventory and shows which ingredients you already have and what is missing.</p></div></div>
+        <div id="recipe-grid" class="recipe-grid"></div>
+      </section>
+
+      <footer class="footer"><span>foodwise<span class="brand-ai">AI</span></span><span>Made to help you waste less. · Local data stays on this computer.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="product-dialog" class="modal"><form id="product-form" method="dialog"><div class="modal-heading"><div><p class="section-kicker">KITCHEN INVENTORY</p><h2 id="product-modal-title">Add a product</h2></div><button class="close-modal" type="button" id="close-product-dialog">×</button></div><input type="hidden" id="edit-product-id"><div class="form-grid"><label class="full-field">Product name<input id="product-name" required placeholder="e.g. Oat milk"></label><label>Category<select id="product-category">{% for category in categories %}<option>{{ category }}</option>{% endfor %}</select></label><label>Quantity<input id="product-quantity" type="number" min="0" step="0.1" required value="1"></label><label>Unit<input id="product-unit" value="pcs" required></label><label>Price (€)<input id="product-price" type="number" min="0" step="0.01" value="0"></label><label>Expiration date<input id="product-expiry" type="date"></label></div><div class="modal-actions"><button class="btn btn-quiet" type="button" id="cancel-product">Cancel</button><button class="btn btn-primary" type="submit">Save product</button></div></form></dialog>
+
+  <script src="{{ url_for('static', filename='js/foodwise.js') }}"></script>
+</body>
+</html>
